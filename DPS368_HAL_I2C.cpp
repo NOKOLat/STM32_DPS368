@@ -10,9 +10,10 @@
 #include "DPS368_HAL_I2C.hpp"
 #include <stdio.h>
 
-DPS368_HAL_I2C::DPS368_HAL_I2C(I2C_HandleTypeDef* i2cPin){
+DPS368_HAL_I2C::DPS368_HAL_I2C(I2C_HandleTypeDef* i2cPin, uint8_t i2c_addr){
 
     this->i2cPin = i2cPin;
+    this->i2cAddr = i2c_addr << 1;  // 7ビットアドレスを 8ビット（シフト版）に変換
 }
 
 uint8_t DPS368_HAL_I2C::RegWrite(DPS368_Register regAddr, uint8_t* txBuffer, uint8_t dataLen){
