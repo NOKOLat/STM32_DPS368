@@ -8,6 +8,7 @@ class Dps3xx : public DpsClass
 {
 public:
     int16_t getContResults(float *tempBuffer, uint8_t &tempCount, float *prsBuffer, uint8_t &prsCount);
+    int16_t getSingleContResult(float &temp, bool &hasTemp, float &prs, bool &hasPrs);
 
     /**
      * @brief Set the source of interrupt (FIFO full, measurement values ready)

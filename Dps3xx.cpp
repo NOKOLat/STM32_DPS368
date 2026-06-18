@@ -11,6 +11,60 @@ int16_t Dps3xx::getContResults(float *tempBuffer,
     return DpsClass::getContResults(tempBuffer, tempCount, prsBuffer, prsCount, registers[FIFO_EMPTY]);
 }
 
+int16_t Dps3xx::getSingleContResult(float &temp, bool &hasTemp, float &prs, bool &hasPrs)
+{
+    if (m_initFail)
+    {
+        return DPS__FAIL_INIT_FAILED;
+    }
+
+    if (!(m_opMode & 0x04))
+    {
+        return DPS__FAIL_TOOBUSY;
+    }
+
+    hasTemp = false;
+    hasPrs = false;
+
+    int16_t fifoEmpty = readByteBitfield(registers[FIFO_EMPTY]);
+    while (fifoEmpty == 0 && (!hasTemp || !hasPrs))
+    {
+        int32_t rawResult;
+        int16_t type = getFIFOvalue(&rawResult);
+
+        switch (type)
+        {
+        case 0:
+            temp = calcTemp(rawResult);
+            hasTemp = true;
+            break;
+
+        case 1:
+            prs = calcPressure(rawResult);
+            hasPrs = true;
+            break;
+
+        case DPS__FAIL_UNKNOWN:
+            flushFIFO();
+            return DPS__FAIL_UNKNOWN;
+
+        default:
+            break;
+        }
+
+        fifoEmpty = readByteBitfield(registers[FIFO_EMPTY]);
+    }
+
+    flushFIFO();
+
+    if (fifoEmpty < 0)
+    {
+        return DPS__FAIL_UNKNOWN;
+    }
+
+    return DPS__SUCCEEDED;
+}
+
 int16_t Dps3xx::setInterruptSources(uint8_t intr_source, uint8_t polarity)
 {
     // Interrupts are not supported with 4 Wire SPI
